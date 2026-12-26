@@ -14,7 +14,7 @@ func CalendarCell(state *AppState, row, col int) iup.Ihandle {
 			iup.Label(strconv.Itoa(state.CalendarCellData(row, col).Day())).
 				SetHandle(fmt.Sprintf(CALENDAR_CELL_LABEL_H+"%d:%d", row, col)).
 				SetBool("ACTIVE", state.CalendarCellInMonth(row, col))),
-	)).SetAttributes("MINSIZE=80x80")
+	))
 }
 
 func CalendarPaginator(state *AppState) iup.Ihandle {
