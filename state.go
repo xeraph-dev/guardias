@@ -50,6 +50,10 @@ func (state *AppState) PrevMonth() {
 	state.calendarDate = state.calendarDate.AddDate(0, -1, 0)
 	state.refreshCalendarCellData()
 }
+func (state *AppState) Today() {
+	state.calendarDate = time.Now()
+	state.refreshCalendarCellData()
+}
 
 func (state *AppState) refreshCalendarCellData() {
 	day := state.calendarDate

@@ -36,6 +36,11 @@ func CalendarPaginator(state *AppState) iup.Ihandle {
 			update()
 			return iup.DEFAULT
 		}),
+		iup.Button("Hoy").On(iup.ActionCB, func(ih iup.Ihandle) int {
+			state.Today()
+			update()
+			return iup.DEFAULT
+		}),
 		iup.Button(">").On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.NextMonth()
 			update()
