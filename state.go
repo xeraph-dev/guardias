@@ -1,8 +1,9 @@
 package main
 
 import (
-	"context"
 	"time"
+
+	"github.com/gen2brain/iup-go/iup"
 )
 
 type CalendarCellData struct {
@@ -13,61 +14,70 @@ func (data CalendarCellData) Date() time.Time {
 	return data.date
 }
 
-type AppState struct {
-	calendarDate time.Time
-	calendarData [][]CalendarCellData
+func (data CalendarCellData) IsCurrentDay() bool {
+	now, date := time.Now(), data.date
+	return now.Year() == date.Year() && now.Month() == date.Month() && now.Day() == date.Day()
 }
 
-func NewAppState() *AppState {
-	state := &AppState{}
-	state.calendarDate = time.Now()
-	state.calendarData = make([][]CalendarCellData, 6)
+type CalendarState struct {
+	date time.Time
+	data [][]CalendarCellData
+}
+
+type IHState struct {
+	calendar struct {
+		self  iup.Ihandle
+		title iup.Ihandle
+		cells [6][7]iup.Ihandle
+	}
+}
+
+type State struct {
+	calendar CalendarState
+	ih       IHState
+}
+
+func NewState() *State {
+	state := &State{}
+	state.calendar.date = time.Now()
+	state.calendar.data = make([][]CalendarCellData, 6)
 	for row := range 6 {
-		state.calendarData[row] = make([]CalendarCellData, 7)
+		state.calendar.data[row] = make([]CalendarCellData, 7)
 	}
 
 	state.refreshCalendarCellData()
 	return state
 }
 
-func (state *AppState) CalendarDate() time.Time { return state.calendarDate }
-func (state *AppState) CalendarCellData(row int, col int) CalendarCellData {
-	return state.calendarData[row][col]
-}
-func (state *AppState) CalendarCellInMonth(row int, col int) bool {
-	data := state.calendarData[row][col]
-	left := state.calendarDate.AddDate(0, 0, -state.calendarDate.Day())
-	right := state.calendarDate.AddDate(0, 1, 0)
+func (state *State) CalendarCellInMonth(row int, col int) bool {
+	data := state.calendar.data[row][col]
+	left := state.calendar.date.AddDate(0, 0, -state.calendar.date.Day())
+	right := state.calendar.date.AddDate(0, 1, 0)
 	right = right.AddDate(0, 0, -right.Day()+1)
 	return data.date.After(left) && data.date.Before(right)
 }
 
-func (state *AppState) NextMonth() {
-	state.calendarDate = state.calendarDate.AddDate(0, 1, 0)
+func (state *State) NextMonth() {
+	state.calendar.date = state.calendar.date.AddDate(0, 1, 0)
 	state.refreshCalendarCellData()
 }
-func (state *AppState) PrevMonth() {
-	state.calendarDate = state.calendarDate.AddDate(0, -1, 0)
+func (state *State) PrevMonth() {
+	state.calendar.date = state.calendar.date.AddDate(0, -1, 0)
 	state.refreshCalendarCellData()
 }
-func (state *AppState) Today() {
-	state.calendarDate = time.Now()
+func (state *State) Today() {
+	state.calendar.date = time.Now()
 	state.refreshCalendarCellData()
 }
 
-func (state *AppState) refreshCalendarCellData() {
-	date := state.calendarDate
+func (state *State) refreshCalendarCellData() {
+	date := state.calendar.date
 	date = date.AddDate(0, 0, -time.Now().Day()).AddDate(0, 0, 1)
 	date = date.AddDate(0, 0, -((int(date.Weekday()) + 6) % 7))
 	for row := range 6 {
 		for col := range 7 {
-			state.calendarData[row][col].date = date
+			state.calendar.data[row][col].date = date
 			date = date.AddDate(0, 0, 1)
 		}
 	}
-}
-
-func GetAppState(ctx context.Context) *AppState { return ctx.Value("APP_STATE").(*AppState) }
-func SetAppState(ctx context.Context, state *AppState) context.Context {
-	return context.WithValue(ctx, "APP_STATE", state)
 }

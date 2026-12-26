@@ -1,41 +1,52 @@
 package main
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/gen2brain/iup-go/iup"
 )
 
-func CalendarCell(state *AppState, row, col int) iup.Ihandle {
+func CalendarCell(state *State, row, col int) iup.Ihandle {
+	data := state.calendar.data[row][col]
+
+	state.ih.calendar.cells[row][col] = iup.Label(strconv.Itoa(data.Date().Day())).SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
+
+	if data.IsCurrentDay() {
+		state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 255, 0, 0)
+	}
+
 	return iup.Frame(iup.Vbox(
-		iup.Hbox(
-			iup.Fill(),
-			iup.Label(strconv.Itoa(state.CalendarCellData(row, col).Date().Day())).
-				SetHandle(fmt.Sprintf(CALENDAR_CELL_LABEL_H+"%d:%d", row, col)).
-				SetBool("ACTIVE", state.CalendarCellInMonth(row, col))),
+		iup.Hbox(iup.Fill(), state.ih.calendar.cells[row][col]),
 	))
 }
 
-func CalendarPaginator(state *AppState) iup.Ihandle {
+func CalendarPaginator(state *State) iup.Ihandle {
 	update := func() {
-		iup.GetHandle(CALENDAR_TITLE_LABEL_H).SetAttribute("TITLE", iup.GetLanguageString(MonthL(state.CalendarDate().Month()))+" "+strconv.Itoa(state.CalendarDate().Year()))
+		state.ih.calendar.title.SetAttribute("TITLE", iup.GetLanguageString(MonthL(state.calendar.date.Month()))+" "+strconv.Itoa(state.calendar.date.Year()))
 
 		for row := range 6 {
 			for col := range 7 {
-				ih := iup.GetHandle(fmt.Sprintf(CALENDAR_CELL_LABEL_H+"%d:%d", row, col))
-				ih.SetAttribute("TITLE", strconv.Itoa(state.CalendarCellData(row, col).Date().Day())).
+				data := state.calendar.data[row][col]
+				ih := state.ih.calendar.cells[row][col]
+				ih.SetAttribute("TITLE", strconv.Itoa(data.Date().Day())).
 					SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
+				if data.IsCurrentDay() {
+					ih.SetRGB("FGCOLOR", 255, 0, 0)
+				} else {
+					ih.SetAttribute("FGCOLOR", nil)
+				}
 			}
 		}
-		iup.Refresh(iup.GetHandle(CALENDAR_TITLE_LABEL_H))
-		iup.RefreshChildren(iup.GetHandle(CALENDAR_H))
+		iup.Refresh(state.ih.calendar.title)
+		iup.RefreshChildren(state.ih.calendar.self)
 	}
 
+	state.ih.calendar.title = iup.Label(
+		iup.GetLanguageString(MonthL(state.calendar.date.Month())) + " " + strconv.Itoa(state.calendar.date.Year()),
+	).SetAttributes("FONTSIZE=16")
+
 	return iup.Hbox(
-		iup.Label(
-			iup.GetLanguageString(MonthL(state.CalendarDate().Month()))+" "+strconv.Itoa(state.CalendarDate().Year()),
-		).SetAttributes("FONTSIZE=16").SetHandle(CALENDAR_TITLE_LABEL_H),
+		state.ih.calendar.title,
 		iup.Fill(),
 		iup.Button("<").On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.PrevMonth()
@@ -55,16 +66,16 @@ func CalendarPaginator(state *AppState) iup.Ihandle {
 	).SetAttributes("ALIGNMENT=ACENTER")
 }
 
-func Calendar(state *AppState) iup.Ihandle {
+func Calendar(state *State) iup.Ihandle {
 	cells := make([]iup.Ihandle, 42)
 	for row := range 6 {
 		for col := range 7 {
 			cells[col+7*row] = CalendarCell(state, row, col)
 		}
 	}
-	return iup.GridBox(cells...).SetAttributes(`NUMDIV=7, NORMALIZESIZE=BOTH, NGAPLIN=2, NGAPCOL=2`).SetHandle(CALENDAR_H)
+	return iup.GridBox(cells...).SetAttributes(`NUMDIV=7, NORMALIZESIZE=BOTH, NGAPLIN=2, NGAPCOL=2`)
 }
 
-func CalendarPanel(state *AppState) iup.Ihandle {
+func CalendarPanel(state *State) iup.Ihandle {
 	return iup.Vbox(CalendarPaginator(state), Calendar(state))
 }
