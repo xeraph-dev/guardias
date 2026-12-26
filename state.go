@@ -6,11 +6,11 @@ import (
 )
 
 type CalendarCellData struct {
-	day time.Time
+	date time.Time
 }
 
-func (data CalendarCellData) Day() int {
-	return data.day.Day()
+func (data CalendarCellData) Date() time.Time {
+	return data.date
 }
 
 type AppState struct {
@@ -39,7 +39,7 @@ func (state *AppState) CalendarCellInMonth(row int, col int) bool {
 	left := state.calendarDate.AddDate(0, 0, -state.calendarDate.Day())
 	right := state.calendarDate.AddDate(0, 1, 0)
 	right = right.AddDate(0, 0, -right.Day()+1)
-	return data.day.After(left) && data.day.Before(right)
+	return data.date.After(left) && data.date.Before(right)
 }
 
 func (state *AppState) NextMonth() {
@@ -56,13 +56,13 @@ func (state *AppState) Today() {
 }
 
 func (state *AppState) refreshCalendarCellData() {
-	day := state.calendarDate
-	day = day.AddDate(0, 0, -time.Now().Day()).AddDate(0, 0, 1)
-	day = day.AddDate(0, 0, -((int(day.Weekday()) + 6) % 7))
+	date := state.calendarDate
+	date = date.AddDate(0, 0, -time.Now().Day()).AddDate(0, 0, 1)
+	date = date.AddDate(0, 0, -((int(date.Weekday()) + 6) % 7))
 	for row := range 6 {
 		for col := range 7 {
-			state.calendarData[row][col].day = day
-			day = day.AddDate(0, 0, 1)
+			state.calendarData[row][col].date = date
+			date = date.AddDate(0, 0, 1)
 		}
 	}
 }
