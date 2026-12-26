@@ -12,7 +12,7 @@ func CalendarCell(state *AppState, row, col int) iup.Ihandle {
 		iup.Hbox(
 			iup.Fill(),
 			iup.Label(strconv.Itoa(state.CalendarCellData(row, col).Day())).
-				SetHandle(fmt.Sprintf("CALENDAR_CELL_LABEL_%d:%d", row, col)).
+				SetHandle(fmt.Sprintf(CALENDAR_CELL_LABEL_H+"%d:%d", row, col)).
 				SetBool("ACTIVE", state.CalendarCellInMonth(row, col))),
 	)).SetAttributes("MINSIZE=80x80")
 }
@@ -21,12 +21,12 @@ func CalendarPaginator(state *AppState) iup.Ihandle {
 	update := func() {
 		for row := range 6 {
 			for col := range 7 {
-				ih := iup.GetHandle(fmt.Sprintf("CALENDAR_CELL_LABEL_%d:%d", row, col))
+				ih := iup.GetHandle(fmt.Sprintf(CALENDAR_CELL_LABEL_H+"%d:%d", row, col))
 				ih.SetAttribute("TITLE", strconv.Itoa(state.CalendarCellData(row, col).Day())).
 					SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
 			}
 		}
-		iup.RefreshChildren(iup.GetHandle("CALENDAR"))
+		iup.RefreshChildren(iup.GetHandle(CALENDAR_H))
 	}
 
 	return iup.Hbox(
@@ -36,7 +36,7 @@ func CalendarPaginator(state *AppState) iup.Ihandle {
 			update()
 			return iup.DEFAULT
 		}),
-		iup.Button("Hoy").On(iup.ActionCB, func(ih iup.Ihandle) int {
+		iup.Button("_@"+CALENDAR_TODAY_L).On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.Today()
 			update()
 			return iup.DEFAULT
@@ -56,7 +56,7 @@ func Calendar(state *AppState) iup.Ihandle {
 			cells[col+7*row] = CalendarCell(state, row, col)
 		}
 	}
-	return iup.GridBox(cells...).SetAttributes(`NUMDIV=7, NORMALIZESIZE=BOTH, NGAPLIN=2, NGAPCOL=2`).SetHandle("CALENDAR")
+	return iup.GridBox(cells...).SetAttributes(`NUMDIV=7, NORMALIZESIZE=BOTH, NGAPLIN=2, NGAPCOL=2`).SetHandle(CALENDAR_H)
 }
 
 func CalendarPanel(state *AppState) iup.Ihandle {

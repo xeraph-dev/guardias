@@ -16,6 +16,8 @@ func main() {
 	iup.Open()
 	defer iup.Close()
 
+	loadSpanish()
+
 	state := NewAppState()
 
 	dialog := MainDialog(state)
