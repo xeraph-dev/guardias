@@ -48,7 +48,7 @@ func CalendarPaginator(state *State) iup.Ihandle {
 	return iup.Hbox(
 		state.ih.calendar.title,
 		iup.Fill(),
-		iup.Button("<").On(iup.ActionCB, func(ih iup.Ihandle) int {
+		SetIconImage(state, iup.Button(""), ChevronLeftIcon).On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.PrevMonth()
 			update()
 			return iup.DEFAULT
@@ -58,7 +58,7 @@ func CalendarPaginator(state *State) iup.Ihandle {
 			update()
 			return iup.DEFAULT
 		}),
-		iup.Button(">").On(iup.ActionCB, func(ih iup.Ihandle) int {
+		SetIconImage(state, iup.Button(""), ChevronRightIcon).On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.NextMonth()
 			update()
 			return iup.DEFAULT

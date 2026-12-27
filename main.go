@@ -10,7 +10,6 @@ func main() {
 
 	iup.SetGlobal("APPID", "dev.xeraph.guardias")
 
-	loadIcons()
 	loadSpanish()
 
 	state := NewState()
@@ -19,7 +18,12 @@ func main() {
 		iup.Hbox(
 			CalendarPanel(state),
 		).SetAttributes(`NMARGIN=8x8, GAP=8`),
-	).SetAttributes(`TITLE="Guardias", EXPAND=YES, RESIZE=NO, MAXBOX=NO, MINBOX=NO`)
+	).SetAttributes(`TITLE="Guardias", EXPAND=YES, RESIZE=NO, MAXBOX=NO, MINBOX=NO`).On(iup.AppearanceChangedCB, func(ih iup.Ihandle, darkMode int) int {
+		for ih, icon := range state.icons {
+			SetIconImage(state, ih, icon)
+		}
+		return iup.DEFAULT
+	})
 	defer dialog.Destroy()
 
 	iup.Show(dialog)

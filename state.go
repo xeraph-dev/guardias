@@ -35,6 +35,7 @@ type IHState struct {
 type State struct {
 	calendar CalendarState
 	ih       IHState
+	icons    map[iup.Ihandle]Icon
 }
 
 func NewState() *State {
@@ -44,6 +45,7 @@ func NewState() *State {
 	for row := range 6 {
 		state.calendar.data[row] = make([]CalendarCellData, 7)
 	}
+	state.icons = make(map[iup.Ihandle]Icon)
 
 	state.refreshCalendarCellData()
 	return state
