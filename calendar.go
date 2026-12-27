@@ -15,9 +15,35 @@ func CalendarCell(state *State, row, col int) iup.Ihandle {
 		state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 255, 0, 0)
 	}
 
-	return iup.Frame(iup.Vbox(
-		iup.Hbox(iup.Fill(), state.ih.calendar.cells[row][col]),
-	))
+	return iup.Frame(
+		iup.BackgroundBox(
+			iup.Vbox(
+				iup.Hbox(iup.Fill(), state.ih.calendar.cells[row][col]),
+			),
+		).On(iup.ActionCB, func(ih iup.Ihandle) int {
+			iup.DrawParentBackground(ih)
+			return iup.DEFAULT
+		}).On(iup.ButtonCB, func(ih iup.Ihandle, button, pressed, x, y int, status string) int {
+			if button == iup.BUTTON1 && state.ih.calendar.cells[row][col].GetBool("ACTIVE") {
+				if !state.calendar.selected.IsZero() {
+					for row := range 6 {
+						for col := range 7 {
+							if state.calendar.selected.Equal(state.calendar.data[row][col].date) {
+								state.ih.calendar.cells[row][col].SetAttribute("FGCOLOR", nil)
+							}
+							if state.calendar.data[row][col].IsCurrentDay() {
+								state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 255, 0, 0)
+							}
+						}
+					}
+				}
+				state.SelectCalendarCell(row, col)
+				state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 0, 0, 255)
+			}
+			return iup.DEFAULT
+		}),
+	)
+
 }
 
 func CalendarPaginator(state *State) iup.Ihandle {
@@ -34,6 +60,9 @@ func CalendarPaginator(state *State) iup.Ihandle {
 					ih.SetRGB("FGCOLOR", 255, 0, 0)
 				} else {
 					ih.SetAttribute("FGCOLOR", nil)
+				}
+				if !state.calendar.selected.IsZero() && state.calendar.selected.Equal(state.calendar.data[row][col].date) {
+					state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 0, 0, 255)
 				}
 			}
 		}

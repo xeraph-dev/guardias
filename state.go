@@ -20,8 +20,9 @@ func (data CalendarCellData) IsCurrentDay() bool {
 }
 
 type CalendarState struct {
-	date time.Time
-	data [][]CalendarCellData
+	date     time.Time
+	data     [][]CalendarCellData
+	selected time.Time
 }
 
 type IHState struct {
@@ -70,6 +71,9 @@ func (state *State) PrevMonth() {
 func (state *State) Today() {
 	state.calendar.date = time.Now()
 	state.refreshCalendarCellData()
+}
+func (state *State) SelectCalendarCell(row int, col int) {
+	state.calendar.selected = state.calendar.data[row][col].date
 }
 
 func (state *State) refreshCalendarCellData() {
