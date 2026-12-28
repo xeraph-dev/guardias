@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"log"
+	"time"
 )
 
 func must[T any](t T, err error) T {
@@ -27,4 +28,9 @@ func colorizeImage(src image.Image, c color.Color) *image.RGBA {
 		}
 	}
 	return dst
+}
+
+func isDateToday(date time.Time) bool {
+	now := time.Now()
+	return now.Year() == date.Year() && now.Month() == date.Month() && now.Day() == date.Day()
 }

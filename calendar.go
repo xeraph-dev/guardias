@@ -9,9 +9,9 @@ import (
 func CalendarCell(state *State, row, col int) iup.Ihandle {
 	data := state.calendar.data[row][col]
 
-	state.ih.calendar.cells[row][col] = iup.Label(strconv.Itoa(data.Date().Day())).SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
+	state.ih.calendar.cells[row][col] = iup.Label(strconv.Itoa(data.date.Day())).SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
 
-	if data.IsCurrentDay() {
+	if isDateToday(data.date) {
 		state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 255, 0, 0)
 	}
 
@@ -31,7 +31,7 @@ func CalendarCell(state *State, row, col int) iup.Ihandle {
 							if state.calendar.selected.Equal(state.calendar.data[row][col].date) {
 								state.ih.calendar.cells[row][col].SetAttribute("FGCOLOR", nil)
 							}
-							if state.calendar.data[row][col].IsCurrentDay() {
+							if isDateToday(state.calendar.data[row][col].date) {
 								state.ih.calendar.cells[row][col].SetRGB("FGCOLOR", 255, 0, 0)
 							}
 						}
@@ -54,9 +54,9 @@ func CalendarPaginator(state *State) iup.Ihandle {
 			for col := range 7 {
 				data := state.calendar.data[row][col]
 				ih := state.ih.calendar.cells[row][col]
-				ih.SetAttribute("TITLE", strconv.Itoa(data.Date().Day())).
+				ih.SetAttribute("TITLE", strconv.Itoa(data.date.Day())).
 					SetBool("ACTIVE", state.CalendarCellInMonth(row, col))
-				if data.IsCurrentDay() {
+				if isDateToday(data.date) {
 					ih.SetRGB("FGCOLOR", 255, 0, 0)
 				} else {
 					ih.SetAttribute("FGCOLOR", nil)
@@ -92,7 +92,7 @@ func CalendarPaginator(state *State) iup.Ihandle {
 			update()
 			return iup.DEFAULT
 		}),
-	).SetAttributes("ALIGNMENT=ACENTER")
+	).SetAttributes("ALIGNMENT=ACENTER").SetAttribute("NGAP", 8)
 }
 
 func Calendar(state *State) iup.Ihandle {
@@ -106,5 +106,5 @@ func Calendar(state *State) iup.Ihandle {
 }
 
 func CalendarPanel(state *State) iup.Ihandle {
-	return iup.Vbox(CalendarPaginator(state), Calendar(state))
+	return iup.Vbox(CalendarPaginator(state), Calendar(state)).SetAttribute("NGAP", 8)
 }

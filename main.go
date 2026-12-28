@@ -18,7 +18,7 @@ func main() {
 		iup.Hbox(
 			CalendarPanel(state),
 			WorkersPanel(state),
-		).SetAttributes(`NMARGIN=8x8, GAP=8, EXPANDCHILDREN=YES, NORMALIZESIZE=VERTICAL`),
+		).SetAttributes(`NMARGIN=8x8, NGAP=8`),
 	).SetAttributes(`TITLE="Guardias", EXPAND=YES, RESIZE=NO, MAXBOX=NO, MINBOX=NO`).On(iup.AppearanceChangedCB, func(ih iup.Ihandle, darkMode int) int {
 		for ih, icon := range state.icons {
 			SetIconImage(state, ih, icon)

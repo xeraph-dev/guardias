@@ -6,46 +6,29 @@ import (
 	"github.com/gen2brain/iup-go/iup"
 )
 
-type CalendarCellData struct {
-	date time.Time
-}
-
-func (data CalendarCellData) Date() time.Time {
-	return data.date
-}
-
-func (data CalendarCellData) IsCurrentDay() bool {
-	now, date := time.Now(), data.date
-	return now.Year() == date.Year() && now.Month() == date.Month() && now.Day() == date.Day()
-}
-
-type CalendarState struct {
-	date     time.Time
-	data     [][]CalendarCellData
-	selected time.Time
-}
-
-type IHState struct {
-	calendar struct {
-		self  iup.Ihandle
-		title iup.Ihandle
-		cells [6][7]iup.Ihandle
-	}
-}
-
 type State struct {
-	calendar CalendarState
-	ih       IHState
-	icons    map[iup.Ihandle]Icon
+	icons map[iup.Ihandle]Icon
+
+	calendar struct {
+		date time.Time
+		data [6][7]struct {
+			date time.Time
+		}
+		selected time.Time
+	}
+
+	ih struct {
+		calendar struct {
+			self  iup.Ihandle
+			title iup.Ihandle
+			cells [6][7]iup.Ihandle
+		}
+	}
 }
 
 func NewState() *State {
 	state := &State{}
 	state.calendar.date = time.Now()
-	state.calendar.data = make([][]CalendarCellData, 6)
-	for row := range 6 {
-		state.calendar.data[row] = make([]CalendarCellData, 7)
-	}
 	state.icons = make(map[iup.Ihandle]Icon)
 
 	state.refreshCalendarCellData()

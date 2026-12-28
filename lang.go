@@ -26,6 +26,7 @@ const (
 	TODAY_L = "TODAY_L"
 	WORKERS_L = "WORKERS_L"
 	SUMMARY_L = "SUMMARY_L"
+	ACTIVES_L = "ACTIVES_L"
 )
 
 func loadSpanish() {
@@ -48,6 +49,7 @@ func loadSpanish() {
 	pack.SetAttribute(TODAY_L, "Hoy")
 	pack.SetAttribute(WORKERS_L, "Trabajadores")
 	pack.SetAttribute(SUMMARY_L, "Resumen")
+	pack.SetAttribute(ACTIVES_L, "Activos")
 
 	iup.SetLanguagePack(pack)
 	iup.SetLanguage(SPANISH_LK)
