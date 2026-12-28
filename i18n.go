@@ -10,8 +10,6 @@ const (
 	SPANISH_LK = "SPANISH_LK"
 	ENGLISH_LK = "ENGLISH_LK"
 
-	TODAY_L = "TODAY_L"
-
 	JANUARY_L   = "JANUARY_L"
 	FEBRUARY_L  = "FEBRUARY_L"
 	MARCH_L     = "MARCH_L"
@@ -24,13 +22,15 @@ const (
 	OCTOBER_L   = "OCTOBER_L"
 	NOVEMBER_L  = "NOVEMBER_L"
 	DECEMBER_L  = "DECEMBER_L"
+
+	TODAY_L = "TODAY_L"
+	WORKERS_L = "WORKERS_L"
+	SUMMARY_L = "SUMMARY_L"
 )
 
 func loadSpanish() {
 	pack := iup.User()
 	defer pack.Destroy()
-
-	pack.SetAttribute(TODAY_L, "Hoy")
 
 	pack.SetAttribute(JANUARY_L, "enero")
 	pack.SetAttribute(FEBRUARY_L, "febrero")
@@ -44,6 +44,10 @@ func loadSpanish() {
 	pack.SetAttribute(OCTOBER_L, "octubre")
 	pack.SetAttribute(NOVEMBER_L, "noviembre")
 	pack.SetAttribute(DECEMBER_L, "diciembre")
+
+	pack.SetAttribute(TODAY_L, "Hoy")
+	pack.SetAttribute(WORKERS_L, "Trabajadores")
+	pack.SetAttribute(SUMMARY_L, "Resumen")
 
 	iup.SetLanguagePack(pack)
 	iup.SetLanguage(SPANISH_LK)
