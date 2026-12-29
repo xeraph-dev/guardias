@@ -50,7 +50,10 @@ func WorkersForm(state *State) iup.Ihandle {
 			iup.Fill(),
 			addButton,
 		).SetAttributes("ALIGNMENT=ACENTER, NMARGIN=4x0"),
-		iup.Frame(state.ih.workers.active),
+		iup.Frame(iup.ScrollBox(state.ih.workers.active).On(iup.ActionCB, func(ih iup.Ihandle) int {
+			iup.DrawParentBackground(ih)
+			return iup.DEFAULT
+		})),
 	).SetAttributes("NGAP=2")
 }
 
