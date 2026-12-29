@@ -6,6 +6,10 @@ import (
 	"github.com/gen2brain/iup-go/iup"
 )
 
+type Worker struct {
+	name string
+}
+
 type State struct {
 	icons map[iup.Ihandle]Icon
 
@@ -17,11 +21,21 @@ type State struct {
 		selected time.Time
 	}
 
+	workers      map[int]Worker
+	nextWorkerID int
+
 	ih struct {
 		calendar struct {
 			self  iup.Ihandle
 			title iup.Ihandle
 			cells [6][7]iup.Ihandle
+		}
+		workers struct {
+			active iup.Ihandle
+			add    struct {
+				form iup.Ihandle
+				name iup.Ihandle
+			}
 		}
 	}
 }
@@ -30,6 +44,7 @@ func NewState() *State {
 	state := &State{}
 	state.calendar.date = time.Now()
 	state.icons = make(map[iup.Ihandle]Icon)
+	state.workers = make(map[int]Worker)
 
 	state.refreshCalendarCellData()
 	return state
@@ -57,6 +72,14 @@ func (state *State) Today() {
 }
 func (state *State) SelectCalendarCell(row int, col int) {
 	state.calendar.selected = state.calendar.data[row][col].date
+}
+func (state *State) AddWorker(name string) int {
+	id := state.nextWorkerID
+	state.workers[id] = Worker{
+		name: name,
+	}
+	state.nextWorkerID++
+	return id
 }
 
 func (state *State) refreshCalendarCellData() {

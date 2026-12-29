@@ -2,34 +2,55 @@ package main
 
 import "github.com/gen2brain/iup-go/iup"
 
+func WorkersActiveListItem(state *State, id int) iup.Ihandle {
+	worker := state.workers[id]
+
+	return iup.Frame(
+		iup.Hbox(
+			// SetIconImage(state, iup.Label(""), GripVerticalIcon),
+			iup.Label(worker.name),
+			iup.Fill(),
+			SetIconImage(state, iup.Button(""), PencilIcon),
+			SetIconImage(state, iup.Button(""), TrashIcon),
+		).SetAttributes("ALIGNMENT=ACENTER, NGAP=4"),
+	)
+}
+
 func WorkersForm(state *State) iup.Ihandle {
+	state.ih.workers.add.name = iup.Text()
+	state.ih.workers.add.form = iup.Popover(
+		iup.Vbox(
+			iup.Hbox(iup.Label("_@"+NAME_L), state.ih.workers.add.name).SetAttribute("ALIGNMENT", "ACENTER"),
+			iup.Button("_@"+ADD_L).On(iup.ActionCB, func(ih iup.Ihandle) int {
+				if name := state.ih.workers.add.name.GetAttribute("VALUE"); name != "" {
+					item := WorkersActiveListItem(state, state.AddWorker(name))
+					list := iup.Append(state.ih.workers.active, item)
+					iup.Map(item)
+					iup.Refresh(list)
+
+					state.ih.workers.add.form.SetBool("VISIBLE", false)
+					state.ih.workers.add.name.SetAttribute("VALUE", nil)
+				}
+				return iup.DEFAULT
+			}),
+		).SetAttributes("GAP=8, NMARGIN=8x8"),
+	).SetAttribute("PLACEMENT", "BOTTOM")
+
+	addButton := SetIconImage(state, iup.Button(""), PlusIcon).On(iup.ActionCB, func(ih iup.Ihandle) int {
+		state.ih.workers.add.form.SetBool("VISIBLE", true)
+		return iup.DEFAULT
+	})
+	state.ih.workers.add.form.SetAttributeHandle("ANCHOR", addButton)
+
+	state.ih.workers.active = iup.Vbox().SetAttribute("NGAP", 2)
+
 	return iup.Vbox(
 		iup.Hbox(
 			iup.Label("_@"+ACTIVES_L),
 			iup.Fill(),
-			SetIconImage(state, iup.Button(""), PlusIcon),
+			addButton,
 		).SetAttributes("ALIGNMENT=ACENTER, NMARGIN=4x0"),
-		iup.Frame(
-			iup.Vbox(
-				iup.Frame(
-					iup.Hbox(
-						// SetIconImage(state, iup.Label(""), GripVerticalIcon),
-						iup.Label("Trabajador 1"),
-						iup.Fill(),
-						SetIconImage(state, iup.Button(""), PencilIcon),
-						SetIconImage(state, iup.Button(""), TrashIcon),
-					).SetAttributes("ALIGNMENT=ACENTER, NGAP=4"),
-				),
-				iup.Frame(
-					iup.Hbox(
-						iup.Label("Trabajador 2"),
-						iup.Fill(),
-						SetIconImage(state, iup.Button(""), PencilIcon),
-						SetIconImage(state, iup.Button(""), TrashIcon),
-					).SetAttributes("ALIGNMENT=ACENTER, NGAP=4"),
-				),
-			).SetAttribute("NGAP", 2),
-		),
+		iup.Frame(state.ih.workers.active),
 	).SetAttributes("NGAP=2")
 }
 
