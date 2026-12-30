@@ -28,6 +28,7 @@ const (
 	SUMMARY_L = "SUMMARY_L"
 	ACTIVES_L = "ACTIVES_L"
 	ADD_L     = "ADD_L"
+	EDIT_L    = "EDIT_L"
 	NAME_L    = "NAME_L"
 )
 
@@ -53,6 +54,7 @@ func loadSpanish() {
 	pack.SetAttribute(SUMMARY_L, "Resumen")
 	pack.SetAttribute(ACTIVES_L, "Activos")
 	pack.SetAttribute(ADD_L, "Agregar")
+	pack.SetAttribute(EDIT_L, "Editar")
 	pack.SetAttribute(NAME_L, "Nombre")
 
 	iup.SetLanguagePack(pack)

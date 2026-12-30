@@ -26,14 +26,11 @@ type State struct {
 
 	ih struct {
 		calendar struct {
-			self  iup.Ihandle
-			title iup.Ihandle
 			cells [6][7]iup.Ihandle
 		}
 		workers struct {
 			active iup.Ihandle
 			add    struct {
-				form iup.Ihandle
 				name iup.Ihandle
 			}
 		}

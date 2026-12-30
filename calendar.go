@@ -47,8 +47,13 @@ func CalendarCell(state *State, row, col int) iup.Ihandle {
 }
 
 func CalendarPaginator(state *State) iup.Ihandle {
+	titleLabel := iup.Label(
+		iup.GetLanguageString(MonthL(state.calendar.date.Month())) + " " + strconv.Itoa(state.calendar.date.Year()),
+	).SetAttributes("FONTSIZE=16")
+
 	update := func() {
-		state.ih.calendar.title.SetAttribute("TITLE", iup.GetLanguageString(MonthL(state.calendar.date.Month()))+" "+strconv.Itoa(state.calendar.date.Year()))
+		titleLabel.SetAttribute("TITLE", iup.GetLanguageString(MonthL(state.calendar.date.Month()))+" "+strconv.Itoa(state.calendar.date.Year()))
+		iup.Refresh(titleLabel)
 
 		for row := range 6 {
 			for col := range 7 {
@@ -66,16 +71,10 @@ func CalendarPaginator(state *State) iup.Ihandle {
 				}
 			}
 		}
-		iup.Refresh(state.ih.calendar.title)
-		iup.RefreshChildren(state.ih.calendar.self)
 	}
 
-	state.ih.calendar.title = iup.Label(
-		iup.GetLanguageString(MonthL(state.calendar.date.Month())) + " " + strconv.Itoa(state.calendar.date.Year()),
-	).SetAttributes("FONTSIZE=16")
-
 	return iup.Hbox(
-		state.ih.calendar.title,
+		titleLabel,
 		iup.Fill(),
 		SetIconImage(state, iup.Button(""), ChevronLeftIcon).On(iup.ActionCB, func(ih iup.Ihandle) int {
 			state.PrevMonth()

@@ -10,7 +10,10 @@ func WorkersActiveListItem(state *State, id int) iup.Ihandle {
 			// SetIconImage(state, iup.Label(""), GripVerticalIcon),
 			iup.Label(worker.name),
 			iup.Fill(),
-			SetIconImage(state, iup.Button(""), PencilIcon),
+			SetIconImage(state, iup.Button(""), PencilIcon).On(iup.ActionCB, func(iup.Ihandle) int {
+
+				return iup.DEFAULT
+			}),
 			SetIconImage(state, iup.Button(""), TrashIcon),
 		).SetAttributes("ALIGNMENT=ACENTER, NGAP=4"),
 	)
@@ -18,7 +21,9 @@ func WorkersActiveListItem(state *State, id int) iup.Ihandle {
 
 func WorkersForm(state *State) iup.Ihandle {
 	state.ih.workers.add.name = iup.Text()
-	state.ih.workers.add.form = iup.Popover(
+
+	var addFormPopover iup.Ihandle
+	addFormPopover = iup.Popover(
 		iup.Vbox(
 			iup.Hbox(iup.Label("_@"+NAME_L), state.ih.workers.add.name).SetAttribute("ALIGNMENT", "ACENTER"),
 			iup.Button("_@"+ADD_L).On(iup.ActionCB, func(ih iup.Ihandle) int {
@@ -28,7 +33,7 @@ func WorkersForm(state *State) iup.Ihandle {
 					iup.Map(item)
 					iup.Refresh(list)
 
-					state.ih.workers.add.form.SetBool("VISIBLE", false)
+					addFormPopover.SetBool("VISIBLE", false)
 					state.ih.workers.add.name.SetAttribute("VALUE", nil)
 				}
 				return iup.DEFAULT
@@ -37,10 +42,10 @@ func WorkersForm(state *State) iup.Ihandle {
 	).SetAttribute("PLACEMENT", "BOTTOM")
 
 	addButton := SetIconImage(state, iup.Button(""), PlusIcon).On(iup.ActionCB, func(ih iup.Ihandle) int {
-		state.ih.workers.add.form.SetBool("VISIBLE", true)
+		addFormPopover.SetBool("VISIBLE", true)
 		return iup.DEFAULT
 	})
-	state.ih.workers.add.form.SetAttributeHandle("ANCHOR", addButton)
+	addFormPopover.SetAttributeHandle("ANCHOR", addButton)
 
 	state.ih.workers.active = iup.Vbox().SetAttribute("NGAP", 2)
 
